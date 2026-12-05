@@ -1,6 +1,6 @@
 {
 	"name": "@kazamori/kazeori",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "カザモリスタイルのスライドを markdown から生成するツール",
 	"keywords": [
 		"slides",

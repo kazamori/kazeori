@@ -69,7 +69,7 @@ workspace の `package.json` には、kazeori を開発用の依存として追�
 {
 	"private": true,
 	"devDependencies": {
-		"@kazamori/kazeori": "0.3.0"
+		"@kazamori/kazeori": "0.3.1"
 	}
 }
 ```
