@@ -1,10 +1,11 @@
 <!--
-  発表ビュー。矢印キー、Space、PageUp / PageDown、マウスのクリックで移動し、f で全画面、o で一覧表示に切り替える。
+  発表ビュー。矢印キー、Space、PageUp / PageDown、マウスのクリック（左半分で前、右半分で次）で移動し、f で全画面、o で一覧表示に切り替える。
   現在のスライド番号を URL のハッシュ（#3）に保持して、リロードしても位置を保つ。
 -->
 <script lang="ts">
 	import Slide from '#lib/components/Slide.svelte';
 	import SlideCanvas from '#lib/components/SlideCanvas.svelte';
+	import { clickStep } from '../navigation';
 
 	let { data } = $props();
 
@@ -62,14 +63,21 @@
 		event.preventDefault();
 	}
 
-	// クリックで次のスライドへ進む。リンクやボタンの操作、文字の選択、一覧表示のときは進まない
+	// 左半分のクリックで前、右半分のクリックで次のスライドへ移る。リンクやボタンの操作、文字の選択、一覧表示のときは移らない
 	function onclick(event: MouseEvent) {
-		if (overview || event.button !== 0) return;
-		if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
 		const target = event.target as Element | null;
-		if (target?.closest('a, button, input, textarea, select, summary, [contenteditable]')) return;
-		if (window.getSelection()?.toString()) return;
-		go(current + 1);
+		const step = clickStep({
+			clientX: event.clientX,
+			viewportWidth: window.innerWidth,
+			button: event.button,
+			modified: event.metaKey || event.ctrlKey || event.altKey || event.shiftKey,
+			onInteractive: Boolean(
+				target?.closest('a, button, input, textarea, select, summary, [contenteditable]')
+			),
+			hasSelection: Boolean(window.getSelection()?.toString()),
+			overview
+		});
+		if (step !== 0) go(current + step);
 	}
 
 	function select(index: number) {
