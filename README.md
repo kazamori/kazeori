@@ -484,6 +484,50 @@ bun run lint     # prettier と eslint
 
 Svelte のコンポーネントを書くときは、`.claude/skills/` にある sveltejs/ai-tools のスキルに従い、`bunx @sveltejs/mcp svelte-autofixer <file> --svelte-version 5` で検証します。
 
+## リリースの手順
+
+npm の `@kazamori/kazeori` への公開は、次の手順で行います。
+GitHub の Release は作りません。
+
+1. main の最新で、検査をすべて通します。
+
+   ```sh
+   bun install && bun test && bun run check && bun run lint && bun run build
+   ```
+
+2. `package.json` の `version` を上げ、README の `devDependencies` の例の版もそろえて、版上げだけのコミットを作ります。
+3. `npm publish --dry-run` を実行し、警告がないことと、ファイルの一覧に `examples/dist` などの生成物が入っていないことを確かめます。
+4. `npm pack` で作った tgz を、一時的なディレクトリの空の workspace に入れて試します。
+   空の `kazeori.yaml` を置くのは、kazeori が同梱のサンプルの workspace を使わないようにするためです。
+
+   ```sh
+   mkdir -p /tmp/kazeori-release/ws
+   npm pack --pack-destination /tmp/kazeori-release
+   cd /tmp/kazeori-release/ws
+   echo '{"private": true}' > package.json
+   touch kazeori.yaml
+   bun add -d ../kazamori-kazeori-<版>.tgz
+   bunx kazeori new demo
+   bunx kazeori check
+   bunx kazeori pdf --deck demo
+   bunx kazeori build
+   bunx kazeori dev
+   ```
+
+   `node_modules/@kazamori/kazeori/package.json` の版が新しい版になっていることと、各コマンドが動くことを確かめます。
+   `pdf` が Chromium を起動できないときは、表示のとおり `bunx playwright install chromium` を実行します。
+
+5. 版上げのコミットを main に push します。
+6. 版上げのコミットに、注釈なしのタグ `v<版>` を付けて push します。
+
+   ```sh
+   git tag v<版> <版上げのコミット>
+   git push origin v<版>
+   ```
+
+7. `npm login` で `@kazamori` に公開できるアカウントに入り、版上げのコミットを checkout した状態で `npm publish` を実行します。
+8. `npm view @kazamori/kazeori version` で、公開した版が表示されることを確かめます。
+
 ## ライセンス
 
 kazeori は MIT License で公開しています（`LICENSE`）。
