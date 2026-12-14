@@ -193,6 +193,15 @@
 	text-align: left;
 }
 
+/* 列の揃え（`---:`、`:---:`）は align 属性で付く。属性は作者の CSS より弱いので、ここで効かせる */
+.kz-prose :is(th, td)[align='right'] {
+	text-align: right;
+}
+
+.kz-prose :is(th, td)[align='center'] {
+	text-align: center;
+}
+
 .kz-prose th {
 	background: var(--kz-accent1);
 	color: var(--kz-white);

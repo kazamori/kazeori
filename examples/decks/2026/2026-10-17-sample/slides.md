@@ -72,6 +72,22 @@ func main() {
 -->
 
 ---
+title: 表の
+titleAccent: 揃え
+---
+
+## 表
+
+- 列の揃えは、区切りの行の `:---`（左）、`:---:`（中央）、`---:`（右）で指定します
+
+| レイアウト | 描く画像の数 | archify の図 |
+| :--- | ---: | :---: |
+| default | 1 | 描く |
+| compare | 2 | 描く |
+| three-images | 3 | 描かない |
+| gallery | 9 | 描かない |
+
+---
 layout: features
 title: Featured List
 titleAccent: Slides

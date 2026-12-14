@@ -238,6 +238,30 @@ describe('parseDeck', () => {
 		}
 	});
 
+	test('表の列の揃えを th と td の align 属性にする', async () => {
+		// base.css はこの属性で列を揃えるので、属性の形が変わると揃えが効かなくなる
+		const dir = path.join(wsRoot, 'decks/2026/2026-01-05-table');
+		fs.mkdirSync(dir, { recursive: true });
+		fs.writeFileSync(
+			path.join(dir, 'slides.md'),
+			'---\ntitle: 表\n---\n\n---\n\n| 左 | 中央 | 右 |\n| --- | :---: | ---: |\n| a | b | 1 |\n'
+		);
+		try {
+			const { deck } = await parseDeck(loadWorkspace(wsRoot), '2026/2026-01-05-table', {
+				resolveAsset
+			});
+			const html = deck.slides[1].bodyHtml;
+			expect(html).toContain('<th>左</th>');
+			expect(html).toContain('<th align="center">中央</th>');
+			expect(html).toContain('<th align="right">右</th>');
+			expect(html).toContain('<td>a</td>');
+			expect(html).toContain('<td align="center">b</td>');
+			expect(html).toContain('<td align="right">1</td>');
+		} finally {
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
 	test('current、columns、titleLines は 1 以上の整数でなければ警告する', async () => {
 		const dir = path.join(wsRoot, 'decks/2026/2026-01-04-keys');
 		fs.mkdirSync(dir, { recursive: true });
